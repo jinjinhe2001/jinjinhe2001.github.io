@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="Learning Green's Operators with Separable Modulated Kernels">
+  <meta name="description" content="Separable Modulation Neural Operator (SMNO) represents Green's functions as sums of shared offset kernels multiplied by source and evaluation modulations, achieving exact FFT evaluation on grids and strong out-of-distribution source transfer.">
+  <meta name="keywords" content="SMNO, Green's function, neural operator, separable modulated kernel, FFT, Poisson, Darcy flow, MCB, ICLR 2027">
+  <meta name="author" content="Jinjin He, Sinan Wang, Yuchen Sun, Minseo Kim, Bo Zhu">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Georgia Institute of Technology">
+  <meta property="og:title" content="Learning Green's Operators with Separable Modulated Kernels">
+  <meta property="og:description" content="SMNO represents Green's functions with shared offset kernels and two-sided spatial modulations, enabling fast matrix-free FFT evaluation and strong transfer to unseen sources and geometries.">
+  <meta property="og:url" content="https://jinjinhe2001.github.io/smno/">
+  <meta property="og:image" content="https://jinjinhe2001.github.io/smno/static/figures/thumb.jpg">
+  <meta property="og:image:alt" content="SMNO overview: separable modulated Green's kernel and fast matrix-free operator action">
+  <meta property="article:author" content="Jinjin He">
+  <meta property="article:section" content="Research">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Learning Green's Operators with Separable Modulated Kernels">
+  <meta name="twitter:description" content="SMNO represents Green's functions with shared offset kernels and two-sided spatial modulations for fast, source-linear elliptic PDE solving.">
+  <meta name="twitter:image" content="https://jinjinhe2001.github.io/smno/static/figures/thumb.jpg">
+
+  <!-- Academic / Citation -->
+  <meta name="citation_title" content="Learning Green's Operators with Separable Modulated Kernels">
+  <meta name="citation_author" content="He, Jinjin">
+  <meta name="citation_author" content="Wang, Sinan">
+  <meta name="citation_author" content="Sun, Yuchen">
+  <meta name="citation_author" content="Kim, Minseo">
+  <meta name="citation_author" content="Zhu, Bo">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="International Conference on Learning Representations">
+
+  <meta name="theme-color" content="#2563eb">
+  <meta name="msapplication-TileColor" content="#2563eb">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  <title>Learning Green's Operators with Separable Modulated Kernels</title>
+
+  <link rel="icon" type="image/png" sizes="16x16"   href="static/images/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32"   href="static/images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="static/images/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180"      href="static/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+
+  <!-- MathJax for inline math -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+      options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Learning Green's Operators with Separable Modulated Kernels",
+    "description": "Separable Modulation Neural Operator (SMNO) represents Green's functions as sums of shared offset kernels multiplied by source and evaluation modulations.",
+    "author": [
+      { "@type": "Person", "name": "Jinjin He",  "affiliation": { "@type": "Organization", "name": "Georgia Institute of Technology" } },
+      { "@type": "Person", "name": "Sinan Wang", "affiliation": { "@type": "Organization", "name": "Georgia Institute of Technology" } },
+      { "@type": "Person", "name": "Yuchen Sun", "affiliation": { "@type": "Organization", "name": "Georgia Institute of Technology" } },
+      { "@type": "Person", "name": "Minseo Kim", "affiliation": { "@type": "Organization", "name": "Georgia Institute of Technology" } },
+      { "@type": "Person", "name": "Bo Zhu",     "affiliation": { "@type": "Organization", "name": "Georgia Institute of Technology" } }
+    ],
+    "datePublished": "2027",
+    "publisher": { "@type": "Organization", "name": "International Conference on Learning Representations (ICLR)" },
+    "url": "https://jinjinhe2001.github.io/smno/",
+    "keywords": ["Green's function", "neural operator", "separable modulated kernel", "FFT", "Poisson", "Darcy flow", "ICLR 2027"],
+    "isAccessibleForFree": true
+  }
+  </script>
+
+  <style>
+    /* Figure block: image + caption */
+    .figure-block { margin: 2.2rem auto; max-width: 960px; }
+    .figure-block img { width: 100%; height: auto; display: block; border-radius: 4px; }
+    .figure-block .figure-caption { margin-top: 0.6rem; font-size: 0.95rem; color: #444; line-height: 1.5; text-align: justify; }
+    .figure-block .figure-caption strong { color: #111; }
+    /* Results table */
+    .results-table { margin: 1.6rem auto 0.4rem; border-collapse: collapse; font-size: 0.96rem; min-width: 560px; }
+    .results-table th, .results-table td { padding: 0.36rem 0.85rem; text-align: center; }
+    .results-table thead th { border-bottom: 1.5px solid #333; }
+    .results-table thead tr.subhead th { border-bottom: 1px solid #bbb; font-weight: 600; font-size: 0.9rem; }
+    .results-table tbody tr.ours-row td { border-top: 1px solid #999; font-weight: 700; }
+    .results-table tbody tr.ours-row-cont td { font-weight: 700; }
+    .results-table td:first-child, .results-table th:first-child { text-align: left; }
+    .table-wrap { max-width: 960px; margin: 0 auto; overflow-x: auto; }
+    .table-caption { max-width: 960px; margin: 0.55rem auto 1.6rem; font-size: 0.95rem; color: #444; line-height: 1.5; text-align: justify; }
+    .link-block .button {
+      margin: 8px 4px;
+      vertical-align: middle;
+    }
+    .button.is-soon {
+      background: #64748b !important;
+      color: #ffffff !important;
+      opacity: 0.88;
+      cursor: default;
+      pointer-events: none;
+      box-shadow: none !important;
+    }
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll to Top Button -->
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-body">
+        <div class="container is-max-desktop">
+          <div class="columns is-centered">
+            <div class="column has-text-centered">
+
+              <h1 class="title is-1 publication-title">
+                Learning Green&rsquo;s Operators with Separable Modulated Kernels
+              </h1>
+
+              <div class="is-size-5 publication-authors">
+                <span class="author-block">
+                  <a href="https://jinjinhe2001.github.io/" target="_blank">Jinjin He</a>,
+                </span>
+                <span class="author-block">
+                  <a href="https://sinanw.com/" target="_blank">Sinan Wang</a>,
+                </span>
+                <span class="author-block">
+                  <a href="https://yuchen-sun-cg.github.io/" target="_blank">Yuchen Sun</a>,
+                </span>
+                <span class="author-block">
+                  Minseo Kim,
+                </span>
+                <span class="author-block">
+                  <a href="https://faculty.cc.gatech.edu/~bozhu/" target="_blank">Bo Zhu</a>
+                </span>
+              </div>
+
+              <div class="is-size-5 publication-authors">
+                <span class="author-block">Georgia Institute of Technology</span>
+                <br>
+                <span class="author-block"><strong>ICLR 2027</strong></span>
+              </div>
+
+              <div class="column has-text-centered">
+                <div class="publication-links">
+
+                  <span class="link-block">
+                    <span class="external-link button is-normal is-rounded is-soon" aria-disabled="true">
+                      <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                      <span>Paper (Coming Soon)</span>
+                    </span>
+                  </span>
+
+                  <span class="link-block">
+                    <a href="https://openreview.net/forum?id=2oXQBpAs9J" target="_blank"
+                      class="external-link button is-normal is-rounded is-dark">
+                      <span class="icon"><i class="fas fa-external-link-alt"></i></span>
+                      <span>OpenReview</span>
+                    </a>
+                  </span>
+
+                  <span class="link-block">
+                    <span class="external-link button is-normal is-rounded is-soon" aria-disabled="true">
+                      <span class="icon"><i class="fab fa-github"></i></span>
+                      <span>Code (Coming Soon)</span>
+                    </span>
+                  </span>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End hero -->
+
+
+    <!-- Teaser (Fig. 1) -->
+    <section class="hero teaser">
+      <div class="container is-max-desktop">
+        <div class="hero-body">
+          <div class="figure-block">
+            <img src="static/figures/method.webp" width="1920" height="800"
+                 alt="SMNO overview: (a) separable modulated Green's kernel factorization G(x,y) = sum_s v_s(y) kappa_s(x-y) w_s(x), and (b) direct matrix-free operator action via FFTs on grids or quadrature on meshes">
+            <div class="figure-caption">
+              <strong>Figure 1 &mdash; SMNO separable Green&rsquo;s kernel and operator action.</strong>
+              <strong>(a)</strong> The learned two-point Green&rsquo;s kernel
+              $\hat{G}_{\Omega,c}(x,y) = \sum_{s=1}^S v_s(y)\,\kappa_s(x-y)\,w_s(x)$ along cross-section $\ell$ of a held-out 2D Poisson domain $\Omega$: a source-independent instance encoder predicts spatial modulations $v_s(y)$ and $w_s(x)$, while a shared offset MLP produces the translation-invariant Toeplitz kernel $\kappa_s(x-y)$.
+              <strong>(b)</strong> Applying $\hat{G}_{\Omega,c}$ to any source $f(y)$ plugs the three separated factors from (a) directly into the linear integral action without forming an $N \times N$ matrix, running via exact zero-padded FFTs in $\mathcal{O}(SN\log N)$ on uniform grids or direct quadrature on meshes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End teaser -->
+
+
+    <!-- Abstract -->
+    <section class="section hero is-light">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-four-fifths">
+            <h2 class="title is-3">Abstract</h2>
+            <div class="content has-text-justified">
+              <p>
+                Neural Green&rsquo;s operators learn a reusable kernel that specifies how a unit source at one point
+                contributes to a linear PDE&rsquo;s solution at another. Existing basis expansions combine spatial
+                functions that remain fixed as the source point moves, which can require many terms to resolve local
+                features. Motivated by fundamental solutions, we introduce the <em>Separable Modulation Neural
+                Operator (SMNO)</em>. We represent the Green&rsquo;s function as a sum of learned offset kernels, each
+                multiplied by separate spatial weights at the source and evaluation points. The kernels depend only on
+                the offset between these points and are shared across PDE instances. Both sets of weights are predicted
+                from the domain shape and the coefficient field. On uniform grids, we apply the operator with fast
+                Fourier transforms (FFTs) without constructing a dense kernel matrix. On Poisson problems with unseen
+                2D and 3D geometries, SMNO reduces the error on higher-frequency sources by $71\text{--}94\%$ relative
+                to NGF-style basis-expansion controls, and on Darcy flow with unseen coefficient fields it reduces the
+                same error by $82\%$ relative to FNO. On the Mechanical Components Benchmark, SMNO trained directly on
+                the benchmark data reduces NGF&rsquo;s error by $34\%$, and a variant with a learned boundary map by
+                $41\%$. On a $341^2$ grid, building the operator and applying it to $64$ sources takes $69\text{ ms}$,
+                versus $135\text{ ms}$ for FNO, $2.1\text{ s}$ for Transolver, and $10\text{ s}$ for a dense pairwise
+                kernel.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End abstract -->
+
+
+    <!-- Method -->
+    <section class="section">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Method</h2>
+
+        <div class="content has-text-justified" style="max-width: 960px; margin: 0 auto;">
+          <p>
+            For a linear elliptic PDE $\mathcal{L}_c u = f$ in $\Omega$ with homogeneous boundary data, the Green&rsquo;s
+            function $G_{\Omega,c}(x,y)$ has a sharp local peak at $x = y$ that shifts with the source point $y$ while
+            adapting to the domain geometry $\Omega$ and coefficient field $c$. Finite basis expansions
+            $\hat{G}(x,y) = \sum_{i=1}^R p_i(x) q_i(y)$ have rank at most $R$ and smear out this moving peak unless
+            $R$ is very large. SMNO keeps the offset $r = x - y$ explicit and separates spatial instance modulation
+            from translation-invariant singular kernels:
+          </p>
+          $$\hat{G}_{\Omega,c}(x,y) \;=\; \sum_{s=1}^{S} w_s(x;\,\Omega,c)\,v_s(y;\,\Omega,c)\,\kappa_s(x-y),$$
+          $$\hat{u}(x) \;=\; \sum_{s=1}^{S} w_s(x)\,\bigl[\kappa_s * (v_s f)\bigr](x).$$
+          <p>
+            A source-independent encoder (spectral blocks on uniform grids; a slice-attention transformer on irregular
+            meshes) predicts $v_s(y)$ and $w_s(x)$ once per instance $(\Omega, c)$, and a shared offset MLP evaluates
+            $\kappa_s(r; h) = \mathrm{MLP}\bigl(r, \|r\|, \log(\|r\| + h/2)\bigr)_s$ across all point pairs and
+            instances. Because $S$ controls the number of modulation channels rather than the operator rank, even a
+            single offset matrix $(\mathcal{K}_s)_{ij} = \kappa_s(x_i - y_j)$ can have full rank; on uniform grids,
+            every channel evaluates by exact zero-padded FFT in $\mathcal{O}(SN\log N)$ time and $\mathcal{O}(SN)$
+            memory without materializing an $N \times N$ kernel matrix.
+          </p>
+        </div>
+
+        <div class="figure-block">
+          <img src="static/figures/motivation.webp" width="1800" height="553" loading="lazy"
+               alt="Resolving the local peak of a 2D Poisson Green's function: FEM reference vs NGF-style BE-64 vs SMNO-64">
+          <div class="figure-caption">
+            <strong>Figure 2 &mdash; Resolving the local peak of a Green&rsquo;s kernel.</strong>
+            On an unseen 2D Poisson channel, a rank-64 basis expansion (BE-64) cuts the diagonal peak nearly in half
+            ($0.419$ vs. reference $0.711$), whereas SMNO-64 preserves the moving local peak ($0.714$) by keeping the
+            offset $x - y$ explicit in $\kappa_s$.
+          </div>
+        </div>
+
+        <div class="content has-text-justified" style="max-width: 960px; margin: 0 auto;">
+          <p>
+            <strong>Nonzero boundary data &amp; relation to <a href="../nhmo/">NHMO</a>.</strong>
+            When boundary values $g$ on $\partial\Omega$ are nonzero (as on the 3D Mechanical Components Benchmark),
+            linearity decomposes the solution into $u = Pg + Gf$. Direct SMNO learns separable kernels for both blocks,
+            while an optional analytic particular-solution extension computes a fast $129^3$ DST box-Poisson solution
+            $u_p$ and learns only a lightweight ($0.027\text{M}$-parameter) positive, unit-row-sum boundary map
+            $\hat{P}$ predicting $\hat{u} = u_p + \hat{P}[g - u_p|_{\partial\Omega}]$&mdash;approximating the
+            harmonic-measure boundary kernel analogous to <a href="../nhmo/">NHMO</a>.
+          </p>
+        </div>
+
+        <div class="figure-block">
+          <img src="static/figures/mcb-extension.webp" width="1700" height="439" loading="lazy"
+               alt="Analytic particular-solution extension for 3D MCB CAD meshes: 129^3 DST box solve u_p plus 0.027M-parameter boundary map P_hat">
+          <div class="figure-caption">
+            <strong>Figure 3 &mdash; Analytic particular-solution extension for nonzero boundary data.</strong>
+            A fast $129^3$ discrete sine transform solves $-\Delta u_p = f$ on a Cartesian box without meshing the
+            interior, and a $0.027\text{M}$-parameter row-normalized boundary map $\hat{P}$ corrects the boundary
+            residual $g - u_p|_{\partial\Omega}$.
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <!-- End method -->
+
+
+    <!-- Results -->
+    <section class="section hero is-light">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Results</h2>
+
+        <!-- Table 1: 2D & 3D Poisson -->
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Model</th>
+                <th colspan="2">2D Poisson (unseen channels)</th>
+                <th colspan="2">3D Poisson (unseen ducts, ny24)</th>
+              </tr>
+              <tr class="subhead">
+                <th>Fourier</th><th>Band</th><th>Fourier</th><th>Band</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>DeepONet (fixed-grid sensors)</td><td>0.0927</td><td>1.0529</td><td>0.2109</td><td>1.0091</td></tr>
+              <tr><td>Transolver++ (standard config)</td><td>0.0655</td><td>0.5424</td><td>0.3275</td><td>0.9909</td></tr>
+              <tr><td>Transolver</td><td>0.0401</td><td>0.4037</td><td>0.0683</td><td>0.6579</td></tr>
+              <tr><td>BE-64 (NGF-style)</td><td>0.0159</td><td>0.1454</td><td>0.1306</td><td>0.9965</td></tr>
+              <tr><td>BE-1024 (NGF-style)</td><td>0.0112</td><td>0.0539</td><td>0.0643</td><td>0.9405</td></tr>
+              <tr><td>BIN</td><td>0.0164</td><td>0.0577</td><td>0.0324</td><td>0.0932</td></tr>
+              <tr><td>DPK (unfactorized control)</td><td>0.0036</td><td>0.0139</td><td>0.0126</td><td>0.0337</td></tr>
+              <tr class="ours-row"><td>SMNO-16 (ours)</td><td>0.0038</td><td>0.0150</td><td>0.0160</td><td>0.0567</td></tr>
+              <tr class="ours-row-cont"><td>SMNO-64 (ours)</td><td>0.0042</td><td>0.0155</td><td>0.0198</td><td>0.0550</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-caption">
+          <strong>Table 1 &mdash; 2D and 3D Poisson on held-out geometries.</strong>
+          Pooled median relative $L^2$ error under matched solution-only training (seed 0). SMNO reduces higher-frequency
+          (<em>Band</em>) error by $71\%$ in 2D and $94\%$ in 3D relative to BE-1024, while matching the dense pairwise
+          control (DPK) in 2D and avoiding dense $O(N^2)$ pair-MLP passes.
+        </div>
+
+        <!-- Table 2: Variable-source Darcy -->
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr><th>Model</th><th>Seen</th><th>Localized</th><th>Band (held-out freq.)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Neural-HSS</td><td>0.0134</td><td>0.0947</td><td>1.8550</td></tr>
+              <tr><td>DeepONet</td><td>0.0600</td><td>0.1365</td><td>0.9762</td></tr>
+              <tr><td>BE-512 (NGF-style)</td><td>0.0208</td><td>0.0450</td><td>0.8454</td></tr>
+              <tr><td>Transolver</td><td>0.0188</td><td>0.2708</td><td>0.6050</td></tr>
+              <tr><td>FNO</td><td>0.0116</td><td>0.0768</td><td>0.4899</td></tr>
+              <tr><td>DPK (unfactorized control)</td><td>0.0292</td><td>0.0257</td><td>0.2046</td></tr>
+              <tr class="ours-row"><td>SMNO-16 (ours)</td><td>0.0163</td><td>0.0146</td><td>0.1279</td></tr>
+              <tr class="ours-row-cont"><td>SMNO-64 (ours)</td><td>0.0134</td><td>0.0119</td><td>0.0877</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-caption">
+          <strong>Table 2 &mdash; Variable-source 2D Darcy flow on 200 unseen permeability fields ($85 \times 85$).</strong>
+          Mean relative $L^2$ error across source families. SMNO-64 cuts <em>Band</em> error by $82\%$ relative to FNO
+          and $90\%$ relative to BE-512, and evaluates entirely via exact zero-padded FFTs.
+        </div>
+
+        <!-- Table 3: MCB-B -->
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr><th>Method</th><th>Fitting</th><th>Gear</th><th>Nut</th><th>Screws</th><th>Motor</th><th>Mean</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Transolver</td><td>0.180</td><td>0.281</td><td>0.320</td><td>0.221</td><td>0.407</td><td>0.282</td></tr>
+              <tr><td>NGF</td><td>0.160</td><td>0.243</td><td>0.275</td><td>0.189</td><td>0.338</td><td>0.241</td></tr>
+              <tr><td><a href="../nhmo/">NHMO</a></td><td>0.147</td><td>0.188</td><td>0.216</td><td>0.131</td><td>0.284</td><td>0.193</td></tr>
+              <tr class="ours-row"><td>SMNO (direct, ours)</td><td>0.129</td><td>0.156</td><td>0.159</td><td>0.152</td><td>0.194</td><td>0.158</td></tr>
+              <tr class="ours-row-cont"><td>Boundary map (ours)</td><td>0.118</td><td>0.126</td><td>0.126</td><td>0.082</td><td>0.255</td><td>0.141</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-caption">
+          <strong>Table 3 &mdash; MCB-B 3D variable-shape Poisson benchmark.</strong>
+          Mean unweighted nodal relative $L^2$ error on the unseen-shape, unseen-problem split across all five CAD
+          categories. Direct SMNO reduces NGF&rsquo;s error by $34\%$ without a particular solution, and the
+          particular-solution boundary-map extension reduces it by $41\%$.
+        </div>
+
+        <!-- Qualitative & Scaling Figures -->
+        <div class="figure-block">
+          <img src="static/figures/qualitative-five-tasks.webp" width="1800" height="1471" loading="lazy"
+               alt="Qualitative comparison across 2D Poisson, 3D Poisson, Screened Poisson, MCB 3D CAD parts, and 2D Darcy flow">
+          <div class="figure-caption">
+            <strong>Figure 4 &mdash; Qualitative comparison across five PDE benchmarks.</strong>
+            Held-out instances across (a) 2D Poisson channels, (b) 3D Poisson ducts, (c) Screened Poisson, (d) MCB 3D
+            mechanical parts (screw and nut), and (e) variable-source 2D Darcy flow with a held-out wave source.
+          </div>
+        </div>
+
+        <div class="figure-block">
+          <img src="static/figures/qualitative-darcy.webp" width="1800" height="812" loading="lazy"
+               alt="Qualitative Darcy flow comparison across six unseen source families">
+          <div class="figure-caption">
+            <strong>Figure 5 &mdash; Darcy flow transfer across source families.</strong>
+            Predictions on an unseen piecewise-constant permeability field across constant, seen, localized, oblique
+            wave, held-out frequency band, and superposition sources.
+          </div>
+        </div>
+
+        <div class="figure-block">
+          <img src="static/figures/qualitative-mcb.webp" width="1800" height="1327" loading="lazy"
+               alt="3D Mechanical Components Benchmark qualitative gallery across all five CAD categories">
+          <div class="figure-caption">
+            <strong>Figure 6 &mdash; 3D Mechanical Components Benchmark gallery.</strong>
+            Unseen CAD geometries across all five MCB-B categories comparing FEM reference, NGF, and our boundary-map
+            extension.
+          </div>
+        </div>
+
+        <div class="figure-block">
+          <img src="static/figures/cost-scaling.webp" width="1600" height="623" loading="lazy"
+               alt="Uniform-grid inference scaling on H100 FP32 from 85^2 to 421^2 and 85^2 Darcy speed-accuracy trade-off">
+          <div class="figure-caption">
+            <strong>Figure 7 &mdash; Computational scaling on uniform grids (H100 FP32).</strong>
+            Left: wall-clock time to build the operator and solve $64$ sources from $85^2$ to $421^2$ grids
+            ($69\text{ ms}$ for SMNO-64 at $341^2$ vs. $135\text{ ms}$ for FNO, $2.1\text{ s}$ for Transolver, and
+            $10\text{ s}$ for DPK). Right: speed&ndash;accuracy trade-off on $85^2$ Darcy Band transfer.
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <!-- End results -->
+
+
+    <!-- BibTeX -->
+    <section class="section" id="BibTeX">
+      <div class="container is-max-desktop content">
+        <div class="bibtex-header">
+          <h2 class="title">BibTeX</h2>
+          <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+            <i class="fas fa-copy"></i>
+            <span class="copy-text">Copy</span>
+          </button>
+        </div>
+<pre id="bibtex-code"><code>@inproceedings{
+he2027smno,
+title={Learning Green's Operators with Separable Modulated Kernels},
+author={Jinjin He and Sinan Wang and Yuchen Sun and Minseo Kim and Bo Zhu},
+booktitle={International Conference on Learning Representations},
+year={2027},
+url={https://openreview.net/forum?id=2oXQBpAs9J}
+}</code></pre>
+      </div>
+    </section>
+    <!-- End BibTeX -->
+
+
+    <footer class="footer">
+      <div class="container">
+        <div class="columns is-centered">
+          <div class="column is-8">
+            <div class="content has-text-centered">
+              <p>
+                &copy; 2027 Jinjin He.
+                Back to <a href="https://jinjinhe2001.github.io/" target="_blank">Jinjin&nbsp;He&rsquo;s homepage</a>.
+              </p>
+              <p>
+                This page was built using the
+                <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>
+                adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+                Licensed under a
+                <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC&nbsp;BY-SA&nbsp;4.0</a> license.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+</body>
+</html>

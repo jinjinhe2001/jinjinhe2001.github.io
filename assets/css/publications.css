@@ -138,6 +138,12 @@
   border-radius: 2px;
 }
 
+.publication__link--soon {
+  color: #6e7781;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
   .publication {
     grid-template-columns: minmax(0, 1fr);
